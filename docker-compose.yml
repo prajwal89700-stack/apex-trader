@@ -1,0 +1,14 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: apex-trader-db
+    ports: ["5434:5432"]
+    environment:
+      POSTGRES_DB: apex_trader
+      POSTGRES_USER: apex
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
