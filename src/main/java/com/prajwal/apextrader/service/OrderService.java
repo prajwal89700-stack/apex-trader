@@ -2,7 +2,9 @@ package com.prajwal.apextrader.service;
 
 import com.prajwal.apextrader.model.Order;
 import com.prajwal.apextrader.repository.OrderRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -30,4 +32,14 @@ public class OrderService {
         return orderRepository.findById(id);
     }
 
-}
+    public Order cancelOrder(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+
+        if(!"OPEN".equals(order.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only OPEN orders can be cancelled");
+        }
+        order.setStatus("CANCELLED");
+        return orderRepository.save(order);
+        }
+    }
