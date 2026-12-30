@@ -26,10 +26,49 @@ public class OrderBook {
         }
         return buyOrders.firstKey();
     }
+
     public BigDecimal getBestSellPrice() {
-        if(sellOrders.isEmpty()) {
+        if (sellOrders.isEmpty()) {
             return null;
         }
         return sellOrders.firstKey();
+    }
+
+    public int matchOrders() {
+        int totalMatched = 0;
+        while (buyOrders.size() > 0 && sellOrders.size() > 0) {
+            BigDecimal bestBuyPrice = getBestBuyPrice();
+            BigDecimal bestSellPrice = getBestSellPrice();
+            if (bestBuyPrice.compareTo(bestSellPrice) < 0) {
+                break;
+            }
+            Queue<Order> buyQueue = buyOrders.get(bestBuyPrice);
+            Queue<Order> sellQueue = sellOrders.get(bestSellPrice);
+            Order buyOrder = buyQueue.peek();
+            Order sellOrder = sellQueue.peek();
+            int matchedQty = Math.min(buyOrder.getQuantity(), sellOrder.getQuantity());
+            totalMatched += matchedQty;
+            buyOrder.setQuantity(buyOrder.getQuantity() - matchedQty);
+            sellOrder.setQuantity(sellOrder.getQuantity() - matchedQty);
+            if (buyOrder.getQuantity() == 0) {
+                buyOrder.setStatus("FILLED");
+                buyQueue.poll();
+            } else {
+                buyOrder.setStatus("PARTIAL");
+            }
+            if (sellOrder.getQuantity() == 0) {
+                sellOrder.setStatus("FILLED");
+                sellQueue.poll();
+            } else {
+                sellOrder.setStatus("PARTIAL");
+            }
+            if (buyQueue.isEmpty()) {
+                buyOrders.remove(bestBuyPrice);
+            }
+            if (sellQueue.isEmpty()) {
+                sellOrders.remove(bestSellPrice);
+            }
+        }
+        return totalMatched;
     }
 }
