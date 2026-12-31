@@ -1,6 +1,7 @@
 package com.prajwal.apextrader.engine;
 
 import com.prajwal.apextrader.model.Order;
+import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.util.Collections;
@@ -8,6 +9,7 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.TreeMap;
 
+@Component
 public class OrderBook {
     private final TreeMap<BigDecimal, Queue<Order>> buyOrders = new TreeMap<>(Collections.reverseOrder());
     private final TreeMap<BigDecimal, Queue<Order>> sellOrders = new TreeMap<>();

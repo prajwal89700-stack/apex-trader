@@ -1,5 +1,6 @@
 package com.prajwal.apextrader.service;
 
+import com.prajwal.apextrader.engine.OrderBook;
 import com.prajwal.apextrader.model.Order;
 import com.prajwal.apextrader.repository.OrderRepository;
 import org.springframework.http.HttpStatus;
@@ -13,15 +14,11 @@ import java.util.Optional;
 @Service
 public class OrderService {
     private final OrderRepository orderRepository;
+    private final OrderBook orderBook;
 
-    public OrderService(OrderRepository orderRepository) {
+    public OrderService(OrderRepository orderRepository, OrderBook orderBook) {
         this.orderRepository = orderRepository;
-    }
-
-    public Order createOrder(Order order) {
-        order.setStatus("OPEN");
-        order.setCreatedAt(OffsetDateTime.now());
-        return orderRepository.save(order);
+        this.orderBook = orderBook;
     }
 
     public List<Order> getAllOrders() {
@@ -34,12 +31,21 @@ public class OrderService {
 
     public Order cancelOrder(Long id) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
 
-        if(!"OPEN".equals(order.getStatus())) {
+        if (!"OPEN".equals(order.getStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only OPEN orders can be cancelled");
         }
         order.setStatus("CANCELLED");
         return orderRepository.save(order);
-        }
     }
+    public Order createOrder(Order order) {
+        order.setStatus("OPEN");
+        order.setCreatedAt(OffsetDateTime.now());
+        Order saved = orderRepository.save(order);
+
+        orderBook.addOrder(saved);
+        orderBook.matchOrders();
+        return orderRepository.save(saved);
+    }
+}
