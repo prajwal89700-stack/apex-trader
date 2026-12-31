@@ -73,4 +73,35 @@ class OrderBookTest {
         assertNull(book.getBestSellPrice());
     }
 
+    @Test
+    public void fifoMatchesOlderOrderFirstAtSamePrice() {
+        OrderBook book = new OrderBook();
+        Order buy1 = new Order();
+        buy1.setSide("BUY");
+        buy1.setPrice(new BigDecimal("520.00"));
+        buy1.setQuantity(3);
+        buy1.setStatus("OPEN");
+        Order buy2 = new Order();
+        buy2.setSide("BUY");
+        buy2.setPrice(new BigDecimal("520.00"));
+        buy2.setQuantity(3);
+        buy2.setStatus("OPEN");
+        Order sell = new Order();
+        sell.setSide("SELL");
+        sell.setPrice(new BigDecimal("520.00"));
+        sell.setQuantity(4);
+        sell.setStatus("OPEN");
+        book.addOrder(buy1);
+        book.addOrder(buy2);
+        book.addOrder(sell);
+
+        assertEquals(4, book.matchOrders());
+        assertEquals(0, buy1.getQuantity());
+        assertEquals("FILLED", buy1.getStatus());
+        assertEquals(2, buy2.getQuantity());
+        assertEquals("PARTIAL", buy2.getStatus());
+        assertEquals(0, sell.getQuantity());
+        assertEquals("FILLED", sell.getStatus());
+
+    }
 }
