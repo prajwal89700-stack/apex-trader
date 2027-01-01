@@ -1,9 +1,11 @@
 package com.prajwal.apextrader.engine;
 
 import com.prajwal.apextrader.model.Order;
+import com.prajwal.apextrader.model.Trade;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.OffsetDateTime;
 import java.util.*;
 
 @Component
@@ -32,8 +34,11 @@ public class OrderBook {
         }
         return sellOrders.firstKey();
     }
+    public List<Order> matchOrders(){
+        return matchOrders(new ArrayList<>());
+    }
+    public List<Order> matchOrders(List<Trade> executedTrades) {
 
-    public List<Order> matchOrders() {
         Set<Order> updatedOrders = new LinkedHashSet<>();
         while (buyOrders.size() > 0 && sellOrders.size() > 0) {
             BigDecimal bestBuyPrice = getBestBuyPrice();
@@ -46,6 +51,14 @@ public class OrderBook {
             Order buyOrder = buyQueue.peek();
             Order sellOrder = sellQueue.peek();
             int matchedQty = Math.min(buyOrder.getQuantity(), sellOrder.getQuantity());
+            Trade trade = new Trade();
+            trade.setBuyOrderId(buyOrder.getId());
+            trade.setSellOrderId(sellOrder.getId());
+            trade.setSymbol(buyOrder.getSymbol());
+            trade.setPrice(sellOrder.getPrice());
+            trade.setQuantity(matchedQty);
+            trade.setExecutedAt(OffsetDateTime.now());
+            executedTrades.add(trade);
             updatedOrders.add(buyOrder);
             updatedOrders.add(sellOrder);
             buyOrder.setQuantity(buyOrder.getQuantity() - matchedQty);
