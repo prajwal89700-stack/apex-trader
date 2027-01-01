@@ -4,10 +4,7 @@ import com.prajwal.apextrader.model.Order;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.TreeMap;
+import java.util.*;
 
 @Component
 public class OrderBook {
@@ -36,8 +33,8 @@ public class OrderBook {
         return sellOrders.firstKey();
     }
 
-    public int matchOrders() {
-        int totalMatched = 0;
+    public List<Order> matchOrders() {
+        Set<Order> updatedOrders = new LinkedHashSet<>();
         while (buyOrders.size() > 0 && sellOrders.size() > 0) {
             BigDecimal bestBuyPrice = getBestBuyPrice();
             BigDecimal bestSellPrice = getBestSellPrice();
@@ -49,7 +46,8 @@ public class OrderBook {
             Order buyOrder = buyQueue.peek();
             Order sellOrder = sellQueue.peek();
             int matchedQty = Math.min(buyOrder.getQuantity(), sellOrder.getQuantity());
-            totalMatched += matchedQty;
+            updatedOrders.add(buyOrder);
+            updatedOrders.add(sellOrder);
             buyOrder.setQuantity(buyOrder.getQuantity() - matchedQty);
             sellOrder.setQuantity(sellOrder.getQuantity() - matchedQty);
             if (buyOrder.getQuantity() == 0) {
@@ -71,6 +69,6 @@ public class OrderBook {
                 sellOrders.remove(bestSellPrice);
             }
         }
-        return totalMatched;
+        return new ArrayList<>(updatedOrders);
     }
 }

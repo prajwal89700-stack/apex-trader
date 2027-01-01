@@ -3,6 +3,7 @@ package com.prajwal.apextrader.service;
 import com.prajwal.apextrader.engine.OrderBook;
 import com.prajwal.apextrader.model.Order;
 import com.prajwal.apextrader.repository.OrderRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
@@ -39,13 +40,15 @@ public class OrderService {
         order.setStatus("CANCELLED");
         return orderRepository.save(order);
     }
+    @Transactional
     public Order createOrder(Order order) {
         order.setStatus("OPEN");
         order.setCreatedAt(OffsetDateTime.now());
         Order saved = orderRepository.save(order);
 
         orderBook.addOrder(saved);
-        orderBook.matchOrders();
-        return orderRepository.save(saved);
+        List<Order> updatedOrders = orderBook.matchOrders();
+        orderRepository.saveAll(updatedOrders);
+        return saved;
     }
 }

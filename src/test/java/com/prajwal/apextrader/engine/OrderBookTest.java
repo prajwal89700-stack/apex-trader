@@ -24,7 +24,7 @@ class OrderBookTest {
         book.addOrder(buy);
         book.addOrder(sell);
 
-        assertEquals(0, book.matchOrders());
+        assertEquals(0, book.matchOrders().size());
         assertEquals("OPEN", buy.getStatus());
         assertEquals("OPEN", sell.getStatus());
     }
@@ -45,7 +45,7 @@ class OrderBookTest {
         book.addOrder(buy);
         book.addOrder(sell);
 
-        assertEquals(3, book.matchOrders());
+        assertEquals(2, book.matchOrders().size());
         assertEquals(0, buy.getQuantity());
         assertEquals("FILLED", buy.getStatus());
         assertEquals(2, sell.getQuantity());
@@ -68,7 +68,7 @@ class OrderBookTest {
         book.addOrder(buy);
         book.addOrder(sell);
 
-        assertEquals(5, book.matchOrders());
+        assertEquals(2, book.matchOrders().size());
         assertNull(book.getBestBuyPrice());
         assertNull(book.getBestSellPrice());
     }
@@ -95,7 +95,7 @@ class OrderBookTest {
         book.addOrder(buy2);
         book.addOrder(sell);
 
-        assertEquals(4, book.matchOrders());
+        assertEquals(3, book.matchOrders().size());
         assertEquals(0, buy1.getQuantity());
         assertEquals("FILLED", buy1.getStatus());
         assertEquals(2, buy2.getQuantity());
