@@ -1,6 +1,7 @@
 package com.prajwal.apextrader.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
@@ -10,21 +11,30 @@ import java.time.OffsetDateTime;
 public class Order {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long  id;
+    private Long id;
     @Column(nullable = false, length = 20)
+    @NotBlank(message = "Symbol is required")
+    @Size(max = 20)
     private String symbol;
     @Column(nullable = false)
+    @NotNull
+    @Positive
     private Integer quantity;
     @Column(nullable = false, length = 10)
+    @NotBlank
+    @Pattern(regexp = "BUY|SELL", flags = Pattern.Flag.CASE_INSENSITIVE, message = "Side must be BUY or SELL")
     private String side;
     @Column(nullable = false, precision = 12, scale = 2)
+    @NotNull
+    @DecimalMin(value = "0.01", message = "Price must be at least 0.01")
     private BigDecimal price;
     @Column(nullable = false, length = 20)
     private String status;
     @Column(name = "created_at", nullable = false)
     private OffsetDateTime createdAt;
 
-    public Order() {}
+    public Order() {
+    }
 
     public void setId(Long id) {
         this.id = id;
