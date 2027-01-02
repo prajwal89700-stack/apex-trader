@@ -43,6 +43,7 @@ public class OrderService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only OPEN orders can be cancelled");
         }
         order.setStatus("CANCELLED");
+        orderBook.removeOrder(order);
         return orderRepository.save(order);
     }
     @Transactional

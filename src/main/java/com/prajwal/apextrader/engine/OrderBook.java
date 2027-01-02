@@ -13,7 +13,7 @@ public class OrderBook {
     private final TreeMap<BigDecimal, Queue<Order>> buyOrders = new TreeMap<>(Collections.reverseOrder());
     private final TreeMap<BigDecimal, Queue<Order>> sellOrders = new TreeMap<>();
 
-    public void addOrder(Order order) {
+    public synchronized void addOrder(Order order) {
         if ("BUY".equalsIgnoreCase(order.getSide())) {
             buyOrders.computeIfAbsent(order.getPrice(), k -> new LinkedList<>()).add(order);
         } else if ("SELL".equalsIgnoreCase(order.getSide())) {
@@ -21,23 +21,27 @@ public class OrderBook {
         }
     }
 
-    public BigDecimal getBestBuyPrice() {
+
+    public synchronized BigDecimal getBestBuyPrice() {
         if (buyOrders.isEmpty()) {
             return null;
         }
         return buyOrders.firstKey();
     }
 
-    public BigDecimal getBestSellPrice() {
+    public synchronized BigDecimal getBestSellPrice() {
         if (sellOrders.isEmpty()) {
             return null;
         }
         return sellOrders.firstKey();
     }
-    public List<Order> matchOrders(){
+
+    public List<Order> matchOrders() {
         return matchOrders(new ArrayList<>());
     }
-    public List<Order> matchOrders(List<Trade> executedTrades) {
+
+
+    public synchronized List<Order> matchOrders(List<Trade> executedTrades) {
 
         Set<Order> updatedOrders = new LinkedHashSet<>();
         while (buyOrders.size() > 0 && sellOrders.size() > 0) {
@@ -83,5 +87,29 @@ public class OrderBook {
             }
         }
         return new ArrayList<>(updatedOrders);
+    }
+
+    public synchronized boolean removeOrder(Order order) {
+        TreeMap<BigDecimal, Queue<Order>> book = new TreeMap<>();
+        if (order == null || order.getId() == null || order.getPrice() == null) {
+            return false;
+        }
+        if ("BUY".equalsIgnoreCase(order.getSide())) {
+            book = buyOrders;
+        }
+        if ("SELL".equalsIgnoreCase(order.getSide())) {
+            book = sellOrders;
+        }
+
+        Queue<Order> queue = book.get(order.getPrice());
+        if (queue == null) {
+            return false;
+        }
+
+        boolean removed = queue.removeIf(o -> order.getId().equals(o.getId()));
+        if (queue.isEmpty()) {
+            book.remove(order.getPrice());
+        }
+        return removed;
     }
 }
